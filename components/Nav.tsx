@@ -8,29 +8,29 @@ export default async function Nav() {
   } = await supabase.auth.getUser();
 
   return (
-    <header className="border-b border-stone-200 bg-white">
+    <header className="border-b border-rose-200 bg-white">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-        <Link href="/" className="text-lg font-semibold tracking-tight">
+        <Link href="/" className="text-lg font-semibold tracking-tight text-rose-700">
           WeRateTea
         </Link>
         <nav className="flex items-center gap-4 text-sm">
-          <Link href="/rate" className="hover:underline">
+          <Link href="/rate" className="text-stone-600 hover:text-rose-600">
             Rate
           </Link>
-          <Link href="/teas" className="hover:underline">
+          <Link href="/teas" className="text-stone-600 hover:text-rose-600">
             Teas
           </Link>
-          <Link href="/shops" className="hover:underline">
+          <Link href="/shops" className="text-stone-600 hover:text-rose-600">
             Shops
           </Link>
-          <Link href="/admin/dimensions" className="hover:underline">
+          <Link href="/admin/dimensions" className="text-stone-600 hover:text-rose-600">
             Admin
           </Link>
           {user ? (
             <form action="/auth/signout" method="post">
               <button
                 type="submit"
-                className="rounded border border-stone-300 px-2 py-1 text-xs hover:bg-stone-100"
+                className="rounded border border-rose-200 px-2 py-1 text-xs text-stone-600 hover:bg-rose-50"
               >
                 Sign out ({user.email})
               </button>
@@ -38,7 +38,7 @@ export default async function Nav() {
           ) : (
             <Link
               href="/login"
-              className="rounded bg-stone-900 px-3 py-1 text-xs font-medium text-white hover:bg-stone-700"
+              className="rounded bg-rose-400 px-3 py-1 text-xs font-medium text-white hover:bg-rose-500"
             >
               Sign in
             </Link>

@@ -29,3 +29,10 @@ export type Tea = {
   name: string;
   notes: string | null;
 };
+
+export type RatingPhoto = {
+  id: string;
+  rating_id: string;
+  storage_path: string;
+  created_at: string;
+};

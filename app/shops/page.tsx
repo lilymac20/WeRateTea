@@ -39,8 +39,8 @@ export default async function ShopsPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-2xl font-semibold">Shops</h1>
-        <p className="text-stone-600">Where everyone&apos;s been drinking tea.</p>
+        <h1 className="text-2xl font-bold text-stone-700">Shops</h1>
+        <p className="text-stone-400">Where everyone&apos;s been drinking tea.</p>
       </div>
       <MapView apiKey={process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY} markers={markers} />
     </div>

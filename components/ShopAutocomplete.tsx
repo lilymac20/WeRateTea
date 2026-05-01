@@ -6,6 +6,7 @@ export type SelectedShop = {
   google_place_id: string;
   name: string;
   address: string | null;
+  city: string | null;
   lat: number | null;
   lng: number | null;
 };
@@ -15,6 +16,12 @@ type Props = {
   onChange: (shop: SelectedShop | null) => void;
 };
 
+function cityFromFormatted(formatted?: string | null): string | null {
+  if (!formatted) return null;
+  const parts = formatted.split(", ");
+  return parts.length >= 3 ? parts[1] : null;
+}
+
 export default function ShopAutocomplete({ apiKey, onChange }: Props) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [ready, setReady] = useState(false);
@@ -22,27 +29,28 @@ export default function ShopAutocomplete({ apiKey, onChange }: Props) {
 
   useEffect(() => {
     if (!apiKey) return;
-    let cancelled = false;
-    // Load Google Maps JS once.
-    const existing = document.getElementById("google-maps-script") as HTMLScriptElement | null;
-    if (existing) {
-      if ((window as any).google?.maps?.places) {
-        setReady(true);
-        return;
-      }
-    } else {
-      const s = document.createElement("script");
-      s.id = "google-maps-script";
-      s.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places`;
-      s.async = true;
-      s.defer = true;
-      s.onload = () => {
-        if (!cancelled) setReady(true);
-      };
-      document.head.appendChild(s);
+
+    if ((window as any).google?.maps?.places) {
+      setReady(true);
+      return;
     }
+
+    function handleLoad() {
+      setReady(true);
+    }
+
+    let script = document.getElementById("google-maps-script") as HTMLScriptElement | null;
+    if (!script) {
+      script = document.createElement("script");
+      script.id = "google-maps-script";
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places`;
+      script.async = true;
+      document.head.appendChild(script);
+    }
+
+    script.addEventListener("load", handleLoad);
     return () => {
-      cancelled = true;
+      script!.removeEventListener("load", handleLoad);
     };
   }, [apiKey]);
 
@@ -50,18 +58,28 @@ export default function ShopAutocomplete({ apiKey, onChange }: Props) {
     if (!ready || !inputRef.current) return;
     const ac = new (window as any).google.maps.places.Autocomplete(inputRef.current, {
       types: ["establishment"],
-      fields: ["place_id", "name", "formatted_address", "geometry"],
+      fields: ["place_id", "name", "formatted_address", "geometry", "address_components"],
     });
     const listener = ac.addListener("place_changed", () => {
       const place = ac.getPlace();
-      if (!place || !place.place_id) {
+      if (!place?.place_id) {
         onChange(null);
         return;
       }
+
+      const components: any[] = place.address_components ?? [];
+      const city =
+        components.find((c) => c.types.includes("locality"))?.long_name ??
+        components.find((c) => c.types.includes("sublocality_level_1"))?.long_name ??
+        components.find((c) => c.types.includes("administrative_area_level_3"))?.long_name ??
+        cityFromFormatted(place.formatted_address) ??
+        null;
+
       onChange({
         google_place_id: place.place_id,
         name: place.name || place.formatted_address || "Unnamed shop",
         address: place.formatted_address || null,
+        city,
         lat: place.geometry?.location?.lat() ?? null,
         lng: place.geometry?.location?.lng() ?? null,
       });
@@ -108,6 +126,7 @@ function ManualShopFields({
 }) {
   const [name, setName] = useState("");
   const [address, setAddress] = useState("");
+  const [city, setCity] = useState("");
 
   useEffect(() => {
     if (!name.trim()) {
@@ -118,10 +137,11 @@ function ManualShopFields({
       google_place_id: `manual:${name.trim().toLowerCase()}|${address.trim().toLowerCase()}`,
       name: name.trim(),
       address: address.trim() || null,
+      city: city.trim() || null,
       lat: null,
       lng: null,
     });
-  }, [name, address, onChange]);
+  }, [name, address, city, onChange]);
 
   return (
     <div className="space-y-2">
@@ -135,6 +155,13 @@ function ManualShopFields({
       />
       <input
         type="text"
+        placeholder="City (optional)"
+        className="w-full rounded border border-stone-300 px-3 py-2"
+        value={city}
+        onChange={(e) => setCity(e.target.value)}
+      />
+      <input
+        type="text"
         placeholder="Address (optional)"
         className="w-full rounded border border-stone-300 px-3 py-2"
         value={address}
@@ -143,4 +170,3 @@ function ManualShopFields({
     </div>
   );
 }
-

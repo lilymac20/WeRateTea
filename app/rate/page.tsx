@@ -16,8 +16,8 @@ export default async function RatePage() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <h1 className="text-2xl font-semibold">Rate a tea</h1>
-      <p className="mt-1 text-stone-600">Capture a quick rating with per-dimension scores.</p>
+      <h1 className="text-2xl font-bold text-stone-700">Rate a tea</h1>
+      <p className="mt-1 text-stone-400">Capture a quick rating with per-dimension scores.</p>
       <div className="mt-6">
         <RatingForm
           teaTypes={(teaTypes ?? []) as TeaType[]}
