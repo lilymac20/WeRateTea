@@ -166,7 +166,7 @@ export function RatingView({ rating, teaId, isOwn, creatorDisplay }: Props) {
 
       {/* Comment */}
       {rating.comment && (
-        <p className="italic text-stone-600">"{rating.comment}"</p>
+        <p className="italic text-stone-600">&ldquo;{rating.comment}&rdquo;</p>
       )}
 
       {/* Photos */}
